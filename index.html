@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reclaim Your Foreskin ($RYF)</title>
+    <!-- Chosen Palette: Dark Neon & Blood (Custom) -->
+    <!-- Application Structure Plan: The application is designed as a single, vertical-scrolling FPS "level" set in a pixel-art hospital corridor. This structure transforms the user journey into an interactive narrative, starting with immediate immersion (Hero), moving to exploration and world-building (Quotes, Memes), featuring a core interactive challenge (Twitter Scanner), presenting key data through gamified interfaces (Tokenomics, Roadmap), and ending with a thematic call to action (Socials). This non-traditional, story-driven architecture was chosen to maximize user engagement and memorability, perfectly aligning with the edgy, game-centric theme of the source report. -->
+    <!-- Visualization & Content Choices: Report Info -> Goal -> Viz/Presentation -> Interaction -> Justification. Hero Section -> Immersion -> First-person gun view -> Click for recoil/sound -> Establishes FPS theme instantly. Quotes -> Narrative -> Glitchy typewriter text -> Scroll-triggered reveal -> Creates atmospheric, retro-terminal feel. Twitter Profile -> Engagement -> "Dossier" UI with simulated API data -> User input triggers scan -> Personalized "wow" factor. Tokenomics -> Inform -> Weapon upgrade menu -> Hover for sound/highlight -> Gamifies data consumption. Roadmap -> Progress -> Game level-select screen -> Click to view details -> Visualizes progress interactively. Socials -> Action -> Weapon select UI -> Hover/click for sound -> Reinforces theme on final CTA. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gunmetal-gray: #3a3f44;
+            --deep-shadow: #1c1c1c;
+            --blood-red: #9f1212;
+            --toxic-green: #61DE2A;
+            --neon-blue: #007bff;
+            --neon-magenta: #ff008d;
+            --scanlines-color: rgba(0, 255, 0, 0.1);
+            --flicker-color: rgba(255, 255, 255, 0.05);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: var(--deep-shadow);
+            color: var(--toxic-green);
+            background-image: url('https://www.transparenttextures.com/patterns/crissxcross.png');
+            overflow-x: hidden;
+            cursor: crosshair;
+            /* Removed padding-top as it's no longer needed with sticky header */
+        }
+        .text-shadow-green { text-shadow: 0 0 5px var(--toxic-green), 0 0 10px var(--toxic-green), 0 0 15px var(--toxic-green); }
+        .text-shadow-red { text-shadow: 0 0 5px var(--blood-red), 0 0 10px var(--blood-red), 0 0 15px var(--blood-red); }
+        .pixel-border {
+            border: 4px solid var(--toxic-green);
+            box-shadow: 0 0 15px var(--toxic-green) inset, 0 0 10px var(--toxic-green);
+            position: relative;
+            transition: box-shadow 0.3s ease-in-out;
+        }
+        .pixel-border:hover {
+            box-shadow: 0 0 25px var(--toxic-green) inset, 0 0 20px var(--toxic-green), 0 0 30px var(--toxic-green);
+        }
+        .pixel-border::before {
+            content: '';
+            position: absolute;
+            top: -8px; left: -8px; right: -8px; bottom: -8px;
+            border: 4px solid var(--toxic-green);
+            opacity: 0.5;
+            filter: blur(2px);
+            z-index: -1;
+        }
+        .btn-ryf {
+            background-color: var(--gunmetal-gray);
+            border: 4px solid var(--toxic-green);
+            color: var(--toxic-green);
+            text-shadow: 0 0 5px var(--toxic-green);
+            transition: all 0.2s ease-in-out;
+            transform: perspective(500px) rotateX(10deg);
+            will-change: transform, background-color, color, box-shadow;
+        }
+        .btn-ryf:hover {
+            background-color: var(--toxic-green);
+            color: var(--deep-shadow);
+            text-shadow: none;
+            transform: perspective(500px) rotateX(0deg) scale(1.05);
+            box-shadow: 0 0 20px var(--toxic-green), 0 0 30px var(--toxic-green);
+        }
+        .btn-ryf:active { transform: scale(0.95); }
+        .section-container {
+            background: rgba(0,0,0,0.5);
+            border: 4px solid var(--gunmetal-gray);
+            border-image: linear-gradient(to bottom, var(--gunmetal-gray), #2a2e32) 1;
+            padding: 2rem;
+            margin-bottom: 4rem;
+            position: relative;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            will-change: opacity, transform;
+        }
+        .section-container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .glitch-text { animation: glitch 1.5s linear infinite; }
+        @keyframes glitch {
+            2%, 64% { transform: translate(2px, 0) skew(0deg); }
+            4%, 60% { transform: translate(-2px, 0) skew(0deg); }
+            62% { transform: translate(0, 0) skew(5deg); }
+        }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(28, 28, 28, 0.8);
+            overflow: hidden;
+        }
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--neon-magenta);
+            animation: glitch-anim-1 2s infinite linear reverse;
+        }
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--neon-blue), 2px 2px var(--neon-magenta);
+            animation: glitch-anim-2 2s infinite linear reverse;
+        }
+        @keyframes glitch-anim-1 { 0%, 100% { clip-path: inset(0 0 95% 0); } 20% { clip-path: inset(50% 0 20% 0); } 40% { clip-path: inset(10% 0 60% 0); } 60% { clip-path: inset(80% 0 5% 0); } 80% { clip-path: inset(30% 0 40% 0); } }
+        @keyframes glitch-anim-2 { 0%, 100% { clip-path: inset(90% 0 5% 0); } 20% { clip-path: inset(35% 0 55% 0); } 40% { clip-path: inset(70% 0 10% 0); } 60% { clip-path: inset(25% 0 65% 0); } 80% { clip-path: inset(60% 0 20% 0); } }
+        .scanlines {
+            position: relative;
+            overflow: hidden;
+        }
+        .scanlines::before {
+            content: "";
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            pointer-events: none;
+            background: linear-gradient(to bottom, transparent 50%, var(--scanlines-color) 51%);
+            background-size: 100% 4px;
+            animation: scanlines-anim 5s linear infinite;
+        }
+        @keyframes scanlines-anim { from { background-position: 0 0; } to { background-position: 0 -200px; } }
+        .crt-flicker::after {
+            content: "";
+            position: absolute;
+            top: 0; right: 0; bottom: 0; left: 0;
+            background: var(--flicker-color);
+            animation: flicker-anim 0.1s infinite;
+        }
+        @keyframes flicker-anim { 0% { opacity: 0.1; } 20% { opacity: 0.8; } 40% { opacity: 0.2; } 60% { opacity: 1; } 80% { opacity: 0.3; } 100% { opacity: 0.6; } }
+        .recoil { animation: recoil-anim 0.2s 1; }
+        @keyframes recoil-anim { 0% { transform: translate(0, 0) rotate(0deg); } 25% { transform: translate(-20px, 30px) rotate(-5deg); } 100% { transform: translate(0, 0) rotate(0deg); } }
+        .screen-shake { animation: shake-anim 0.2s 1; }
+        @keyframes shake-anim { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); } 20%, 40%, 60%, 80% { transform: translateX(5px); } }
+        .typewriter-text {
+            overflow: hidden;
+            white-space: nowrap;
+            display: inline-block;
+            animation: typing 3s steps(40, end), blink-caret .75s step-end infinite;
+            border-right: .15em solid var(--toxic-green);
+            max-width: 0;
+        }
+        .typewriter-text.animate { max-width: 100%; }
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: var(--toxic-green); } }
+        .meme-slot { 
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .meme-slot img {
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+        .meme-slot:hover img {
+            transform: scale(1.1);
+            filter: brightness(1.2) contrast(1.1);
+        }
+        .meme-slot:hover { 
+            transform: scale(1.05); 
+            box-shadow: 0 0 25px var(--neon-magenta); 
+        }
+        .meme-slot .overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .meme-slot:hover .overlay-static {
+            opacity: 1;
+            background-image: url('https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExd254YWZ0c3d4aWl5aDNwdjZ6eGZ1a2h2a29xZ2Q5a2x1Z2Y2MXFpZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKS6AWgP32yW2w8/giphy.gif');
+            background-size: cover;
+            mix-blend-mode: screen;
+        }
+        .meme-slot:hover .overlay-flame {
+            opacity: 0.7;
+            background: radial-gradient(circle at bottom, rgba(255,100,0,0.6) 0%, transparent 70%);
+            animation: flame-flicker 0.5s infinite alternate;
+        }
+        @keyframes flame-flicker {
+            from { transform: scaleY(1); opacity: 0.7; }
+            to { transform: scaleY(1.1); opacity: 0.8; }
+        }
+        .social-weapon { 
+            transition: transform 0.2s ease-in-out, text-shadow 0.2s ease-in-out;
+            text-align: center;
+        }
+        .social-weapon:hover { 
+            transform: scale(1.1) rotate(-5deg); 
+            text-shadow: 0 0 15px var(--toxic-green);
+        }
+        #audio-toggle {
+            z-index: 1000;
+        }
+
+        /* Header Styles */
+        #main-header {
+            background-color: rgba(28, 28, 28, 0.85);
+            backdrop-filter: blur(5px);
+            border-bottom: 4px solid var(--toxic-green);
+            box-shadow: 0 4px 15px rgba(97, 222, 42, 0.2);
+            transition: transform 0.3s ease-in-out;
+            will-change: transform;
+        }
+        #contract-address-container {
+            position: relative;
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--toxic-green);
+            transition: all 0.2s ease-in-out;
+        }
+        #contract-address-container:hover {
+            background-color: var(--gunmetal-gray);
+            box-shadow: 0 0 15px var(--toxic-green);
+        }
+        #copy-feedback {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+            left: 50%;
+            top: 120%;
+            transform: translateX(-50%);
+            text-shadow: 0 0 8px var(--neon-magenta);
+        }
+        .copy-feedback-anim-show {
+            animation: fade-in-out 2s ease-in-out forwards;
+        }
+        @keyframes fade-in-out {
+            0% { opacity: 0; transform: translate(-50%, 10px); }
+            20% { opacity: 1; transform: translate(-50%, 0); }
+            80% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -10px); }
+        }
+    </style>
+</head>
+<body class="bg-deep-shadow text-toxic-green p-4 md:p-8">
+
+<header id="main-header" class="sticky top-0 left-0 right-0 z-50 p-3 flex items-center justify-center">
+    <div id="contract-address-container" class="text-sm md:text-lg cursor-pointer" title="Click to copy address">
+        <span class="text-shadow-green">CA: <span id="contract-address">00000000000</span></span>
+        <span id="copy-feedback" class="copy-feedback-anim">Copied!</span>
+    </div>
+</header>
+
+<div id="main-container" class="max-w-5xl mx-auto">
+    <!-- HERO SECTION -->
+    <section id="hero" class="min-h-screen flex flex-col items-center justify-center text-center section-container pixel-border scanlines">
+        <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold mb-4 text-shadow-green glitch-text" data-text="🩸 Reclaim Your Foreskin 🩸">🩸 Reclaim Your Foreskin 🩸</h1>
+        <p class="text-lg md:text-xl mb-8 text-shadow-green">Blast through the deception. Take back what’s yours.</p>
+        <a href="#scanner" id="start-mission-btn" class="btn-ryf px-8 py-4 text-2xl no-underline">Start Mission</a>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 w-full max-w-4xl p-4">
+            <div class="meme-slot pixel-border relative aspect-video bg-black flex items-center justify-center">
+                <img src="dark in a hospital.jpg" alt="A dark, pixelated hospital corridor" class="w-full h-full object-cover">
+                <div class="overlay overlay-static"></div>
+            </div>
+            <div class="meme-slot pixel-border relative aspect-video bg-black flex items-center justify-center">
+                <img src="cyber_punk_dark.jpg" alt="A dark, cyberpunk-themed image" class="w-full h-full object-cover">
+                <div class="overlay overlay-flame"></div>
+            </div>
+            <div class="meme-slot pixel-border relative aspect-video bg-black flex items-center justify-center">
+                <img src="dark and temples.jpg" alt="A dark image with temple-like structures" class="w-full h-full object-cover">
+                <div class="overlay overlay-static crt-flicker"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- QUOTE INJECTION 1 -->
+    <div class="my-24 text-center section-container">
+        <p class="quote-injection text-xl md:text-2xl text-shadow-green p-4"></p>
+    </div>
+
+    <!-- TWITTER SCANNER -->
+    <section id="scanner" class="section-container pixel-border scanlines">
+        <h2 class="text-3xl md:text-4xl text-center mb-6 text-shadow-green">Identify Yourself</h2>
+        <p class="text-center mb-8">Soldier, we need your credentials. What's your Twitter handle?</p>
+        <form id="twitter-form" class="flex flex-col md:flex-row gap-4 justify-center items-center w-full max-w-lg mx-auto">
+            <input type="text" id="twitter-handle" placeholder="@username" class="bg-black text-toxic-green border-2 border-toxic-green p-3 w-full md:flex-1 text-center focus:outline-none focus:shadow-lg focus:shadow-toxic-green/50 transition-shadow">
+            <button type="submit" class="btn-ryf px-6 py-3 w-full md:w-auto">Scan Identity</button>
+        </form>
+        <div id="scanner-result" class="hidden mt-8 pixel-border bg-black/50 p-6 scanlines crt-flicker max-w-lg mx-auto">
+            <div id="scanner-loading" class="text-center">
+                <p class="text-2xl animate-pulse">ANALYZING BIOMETRICS...</p>
+                <div class="w-full bg-gunmetal-gray h-4 mt-4 border-2 border-toxic-green"><div id="progress-bar" class="bg-toxic-green h-full" style="width: 0%;"></div></div>
+            </div>
+            <div id="dossier" class="hidden flex-col md:flex-row gap-6 items-center">
+                <img id="dossier-img" src="https://placehold.co/150x150/1c1c1c/61DE2A?text=AGENT" alt="Twitter Profile" class="w-32 h-32 pixel-border">
+                <div class="flex-1 text-center md:text-left">
+                    <h3 id="dossier-name" class="text-2xl text-shadow-green"></h3>
+                    <p id="dossier-handle" class="text-neon-blue mb-2"></p>
+                    <p id="dossier-bio" class="text-sm"></p>
+                </div>
+            </div>
+            <p id="dossier-meme-phrase" class="text-center text-xl mt-6 text-neon-magenta text-shadow-red"></p>
+        </div>
+    </section>
+
+    <!-- QUOTE INJECTION 2 -->
+    <div class="my-24 text-center section-container">
+         <p class="quote-injection text-xl md:text-2xl text-shadow-green p-4"></p>
+    </div>
+
+    <!-- JOIN THE RESISTANCE -->
+    <section id="join" class="section-container text-center">
+        <h2 class="text-3xl md:text-4xl mb-8 text-shadow-green">Join the Resistance</h2>
+        <div class="flex justify-center items-center gap-8 md:gap-16">
+            <a href="#" class="social-weapon" data-sound="shotgun">
+                <div class="text-6xl">💣</div>
+                <p class="mt-2">Telegram</p>
+            </a>
+            <a href="#" class="social-weapon" data-sound="sniper">
+                <div class="text-6xl">🔪</div>
+                <p class="mt-2">Twitter</p>
+            </a>
+            <a href="#" class="social-weapon" data-sound="reload">
+                <div class="text-6xl">🛡️</div>
+                <p class="mt-2">Discord</p>
+            </a>
+        </div>
+    </section>
+</div>
+
+<!-- Audio Toggle -->
+<button id="audio-toggle" class="fixed bottom-4 left-4 btn-ryf p-3 text-2xl">🔊</button>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const mainContainer = document.getElementById('main-container');
+        const startMissionBtn = document.getElementById('start-mission-btn');
+        const audioToggle = document.getElementById('audio-toggle');
+        const twitterForm = document.getElementById('twitter-form');
+        const scannerResult = document.getElementById('scanner-result');
+        const scannerLoading = document.getElementById('scanner-loading');
+        const progressBar = document.getElementById('progress-bar');
+        const dossier = document.getElementById('dossier');
+        const dossierImg = document.getElementById('dossier-img');
+        const dossierName = document.getElementById('dossier-name');
+        const dossierHandle = document.getElementById('dossier-handle');
+        const dossierBio = document.getElementById('dossier-bio');
+        const dossierMemePhrase = document.getElementById('dossier-meme-phrase');
+        const tokenStats = document.querySelectorAll('.token-stat');
+        const socialWeapons = document.querySelectorAll('.social-weapon');
+        const header = document.getElementById('main-header');
+        const contractContainer = document.getElementById('contract-address-container');
+        const contractAddress = document.getElementById('contract-address');
+        const copyFeedback = document.getElementById('copy-feedback');
+
+        let audioCtx;
+        let musicPlaying = false;
+        let musicSource = null;
+
+        const quotes = [
+            "They took my foreskin. I’m getting it back.",
+            "I once lost something that meant everything to me. – $RYF Genesis"
+        ];
+        let quoteIndex = 0;
+        const quoteElements = document.querySelectorAll('.quote-injection');
+        quoteElements.forEach(el => {
+            if (quotes[quoteIndex % quotes.length]) {
+                el.setAttribute('data-text', quotes[quoteIndex % quotes.length]);
+            } else {
+                el.parentElement.style.display = 'none';
+            }
+            quoteIndex++;
+        });
+
+        const initAudio = () => {
+            if (audioCtx) return;
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            } catch(e) {
+                console.error("Web Audio API is not supported in this browser");
+            }
+        };
+        
+        const playSound = (type) => {
+            if (!audioCtx) return;
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+
+            switch(type) {
+                case 'click':
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(880, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+                    break;
+                case 'shotgun':
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(100, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+                    break;
+                case 'sniper':
+                     oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(1200, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                    break;
+                case 'reload':
+                    let click1 = audioCtx.createOscillator();
+                    let gain1 = audioCtx.createGain();
+                    click1.type = 'square';
+                    click1.frequency.setValueAtTime(1500, audioCtx.currentTime);
+                    gain1.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain1.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                    click1.connect(gain1);
+                    gain1.connect(audioCtx.destination);
+                    click1.start(audioCtx.currentTime);
+                    click1.stop(audioCtx.currentTime + 0.05);
+                    setTimeout(() => {
+                       let click2 = audioCtx.createOscillator();
+                       let gain2 = audioCtx.createGain();
+                       click2.type = 'square';
+                       click2.frequency.setValueAtTime(1400, audioCtx.currentTime);
+                       gain2.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                       gain2.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                       click2.connect(gain2);
+                       gain2.connect(audioCtx.destination);
+                       click2.start(audioCtx.currentTime);
+                       click2.stop(audioCtx.currentTime + 0.05);
+                    }, 100);
+                    return;
+            }
+            oscillator.start(audioCtx.currentTime);
+            oscillator.stop(audioCtx.currentTime + 0.5);
+        };
+
+        const playMusic = () => {
+            if (!audioCtx || musicSource) return;
+            const notes = [220, 220, 220, 220, 330, 330, 293.66, 293.66];
+            let noteIndex = 0;
+            
+            const playNote = () => {
+                if (!musicPlaying) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.value = notes[noteIndex % notes.length];
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+                osc.start(audioCtx.currentTime);
+                osc.stop(audioCtx.currentTime + 0.2);
+                noteIndex++;
+            };
+            musicSource = setInterval(playNote, 250);
+        };
+
+        const stopMusic = () => {
+            if (musicSource) {
+                clearInterval(musicSource);
+                musicSource = null;
+            }
+        };
+
+        const parseTwitterHandle = (rawInput) => {
+            if (!rawInput) return '';
+            const trimmed = String(rawInput).trim();
+            if (!trimmed) return '';
+            const withoutAt = trimmed.replace(/^@/, '');
+            try {
+                const url = new URL(withoutAt);
+                const pathParts = url.pathname.split('/').filter(Boolean);
+                return pathParts[0] ? pathParts[0] : '';
+            } catch {
+                return withoutAt.split('/').filter(Boolean).pop();
+            }
+        };
+
+        const fetchTwitterProfileViaCdnProxy = async (username) => {
+            const endpoint = `https://r.jina.ai/https://cdn.syndication.twimg.com/widgets/followbutton/info.json?screen_names=${encodeURIComponent(username)}`;
+            const response = await fetch(endpoint, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
+            if (!response.ok) throw new Error('cdn proxy failed');
+            const data = await response.json();
+            if (!Array.isArray(data) || data.length === 0) throw new Error('no twitter data');
+            const user = data[0];
+            const imageUrl = (user.profile_image_url_https || '').replace('_normal', '_400x400');
+            return { name: user.name || `@${username}`, handle: `@${user.screen_name || username}`, bio: '', img: imageUrl || null };
+        };
+
+        audioToggle.addEventListener('click', () => {
+            initAudio();
+            if(audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            musicPlaying = !musicPlaying;
+            if (musicPlaying) {
+                audioToggle.textContent = '묵';
+                playMusic();
+            } else {
+                audioToggle.textContent = '🔊';
+                stopMusic();
+            }
+        });
+
+        startMissionBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            initAudio();
+            playSound('shotgun');
+            document.body.classList.add('screen-shake');
+            document.querySelector(startMissionBtn.getAttribute('href')).scrollIntoView();
+            setTimeout(() => document.body.classList.remove('screen-shake'), 200);
+        });
+
+        twitterForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            initAudio();
+            playSound('click');
+            scannerResult.classList.remove('hidden');
+            dossier.classList.add('hidden');
+            scannerLoading.classList.remove('hidden');
+            progressBar.style.width = '0%';
+
+            const handleInputEl = document.getElementById('twitter-handle');
+            const username = parseTwitterHandle(handleInputEl.value);
+
+            if (!username) {
+                scannerLoading.classList.add('hidden');
+                dossier.classList.remove('hidden');
+                dossier.classList.add('flex');
+                dossierImg.src = 'https://placehold.co/150x150/9f1212/1c1c1c?text=ERR';
+                dossierName.textContent = 'Invalid handle';
+                dossierHandle.textContent = '';
+                dossierBio.textContent = 'Please enter a valid Twitter handle like @username';
+                dossierMemePhrase.textContent = '';
+                return;
+            }
+
+            let width = 0;
+            const interval = setInterval(() => {
+                if (width < 90) {
+                    width++;
+                    progressBar.style.width = width + '%';
+                }
+            }, 20);
+
+            try {
+                const profile = await fetchTwitterProfileViaCdnProxy(username);
+                clearInterval(interval);
+                progressBar.style.width = '100%';
+
+                dossierImg.src = profile.img || 'https://placehold.co/150x150/1c1c1c/61DE2A?text=AGENT';
+                dossierName.textContent = profile.name || `@${username}`;
+                dossierHandle.textContent = profile.handle || `@${username}`;
+                dossierBio.textContent = profile.bio || 'No bio available.';
+                dossierMemePhrase.textContent = 'Identity confirmed. Welcome to the resistance.';
+            } catch (err) {
+                clearInterval(interval);
+                progressBar.style.width = '100%';
+
+                dossierImg.src = 'https://placehold.co/150x150/9f1212/1c1c1c?text=ERR';
+                dossierName.textContent = 'Lookup Failed';
+                dossierHandle.textContent = `@${username}`;
+                dossierBio.textContent = 'Could not fetch profile. The target may be offline or using enhanced cloaking.';
+                dossierMemePhrase.textContent = '';
+            } finally {
+                setTimeout(() => {
+                    scannerLoading.classList.add('hidden');
+                    dossier.classList.remove('hidden');
+                    dossier.classList.add('flex');
+                }, 300);
+            }
+        });
+
+        if (tokenStats) {
+            tokenStats.forEach(stat => {
+                stat.addEventListener('mouseenter', () => {
+                    initAudio();
+                    playSound('click');
+                });
+            });
+        }
+        
+        socialWeapons.forEach(weapon => {
+            weapon.addEventListener('click', (e) => {
+                e.preventDefault();
+                initAudio();
+                const sound = e.currentTarget.dataset.sound;
+                playSound(sound);
+                // You can add navigation logic here, e.g., window.open(e.currentTarget.href, '_blank');
+            });
+        });
+
+        const typewriterObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    initAudio();
+                    playSound('click');
+                    const text = el.getAttribute('data-text');
+                    el.textContent = '';
+                    el.classList.add('animate');
+                    let i = 0;
+                    const typingInterval = setInterval(() => {
+                        if (i < text.length) {
+                            el.textContent += text.charAt(i);
+                            i++;
+                        } else {
+                            clearInterval(typingInterval);
+                        }
+                    }, 50);
+                    observer.unobserve(el);
+                }
+            });
+        }, { threshold: 0.8 });
+
+        quoteElements.forEach(el => {
+            if (el.getAttribute('data-text')) {
+                typewriterObserver.observe(el)
+            }
+        });
+
+        const sectionObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+
+        document.querySelectorAll('.section-container').forEach(section => {
+            sectionObserver.observe(section);
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            const step = 100;
+            if (e.key === 'w' || e.key === 'ArrowUp') {
+                window.scrollBy(0, -step);
+            } else if (e.key === 's' || e.key === 'ArrowDown') {
+                window.scrollBy(0, step);
+            }
+        });
+
+        // Contract Address Copy Logic
+        if (contractContainer) {
+            contractContainer.addEventListener('click', () => {
+                const address = contractAddress.innerText;
+                navigator.clipboard.writeText(address).then(() => {
+                    initAudio();
+                    playSound('click');
+                    copyFeedback.classList.add('copy-feedback-anim-show');
+                    setTimeout(() => {
+                        copyFeedback.classList.remove('copy-feedback-anim-show');
+                    }, 2000);
+                }).catch(err => {
+                    console.error('Failed to copy text: ', err);
+                });
+            });
+        }
+
+        // Header Hide/Show on Scroll Logic
+        let lastScrollY = window.scrollY;
+        window.addEventListener('scroll', () => {
+            if (lastScrollY < window.scrollY && window.scrollY > 150) {
+                header.style.transform = 'translateY(-110%)';
+            } else {
+                header.style.transform = 'translateY(0)';
+            }
+            lastScrollY = window.scrollY;
+        });
+
+    });
+</script>
+</body>
+</html>
